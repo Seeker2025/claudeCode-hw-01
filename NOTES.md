@@ -49,3 +49,95 @@
 - New file `.github/workflows/deploy.yml`: on push to `main` (or manually via `workflow_dispatch`) it runs `npm ci` and `npm run build`, then publishes `dist/` with `actions/configure-pages@v6`, `actions/upload-pages-artifact@v5` and `actions/deploy-pages@v5`. It also uses `actions/checkout@v7` and `actions/setup-node@v7` (Node `lts/*`).
 - Verified: `npm run build` passes locally and `package-lock.json` is in the repository (required by `npm ci`).
 - For the deployment to work, select **Settings → Pages → Source: GitHub Actions** in GitHub once.
+
+## Feature 1
+
+### Prompt
+
+Працюй у режимі планування. Файли не змінюй до затвердження плану. План складай українською.
+
+Завдання: у цьому проєкті (Vite + React, JavaScript, styled-components) створи сторінку-каталог покемонів із картками. Дані бери з https://pokeapi.co/api/v2 (список через /pokemon?limit=20, деталі кожного покемона за url з поля results). На кожній картці: зображення покемона, його назва і властивості (типи, зріст, вага, а також характеристики hp, attack, defense). Використай наявну тему styled-components і функцію fetchPokemonList, якщо вони є.
+
+Готово, коли:
+- на сторінці видно 20 карток із зображенням, назвою та властивостями;
+- під час завантаження показується індикатор завантаження;
+- якщо запит не вдався, показується повідомлення про помилку (перевір, тимчасово вказавши неправильну адресу API, потім поверни правильну);
+- у консолі браузера немає помилок.
+
+Перевірка: запусти dev-сервер (npm run dev) і перевір результат у браузері (через Claude in Chrome або інший доступний інструмент). Покажи, що саме перевірив, що побачив і чого не перевірив. Якщо браузера немає, прямо скажи про це, не вигадуй результат. Якщо в консолі є помилки, наведи їх дослівно.
+
+Перед планом задай мені всі питання, що залишилися незрозумілими (не більше 5 за раз).
+
+Після затвердження плану, перед написанням коду, додай у кінець NOTES.md (нічого не видаляючи) розділ «## Feature 1» з підрозділами «### Prompt», «### Plan changes» і «### Plan»:
+- Prompt: повний текст цього запиту дослівно.
+- Plan changes: українською перелічи, що я просив змінити в плані, або напиши None.
+- Plan: затверджений план без змін, лише заголовки зроби на три рівні нижчими (максимум до рівня ######; заголовки глибші за шостий рівень зроби жирним текстом).
+
+Потім виконай план. Коміт не роби.
+
+### Plan changes
+
+None
+
+### Plan
+
+#### Feature 1: каталог покемонів із картками
+
+##### Context
+Зараз сторінка (`src/App.jsx`) показує лише імена 20 покемонів. Потрібен каталог із 20 картками, на кожній: зображення, назва, типи, зріст, вага, характеристики hp / attack / defense. Дані беруться з PokeAPI: список через `/pokemon?limit=20`, деталі кожного покемона за `url` з поля `results`. Треба використати наявні тему styled-components (`src/styles/theme.js`, «Midnight Blue») і функцію `fetchPokemonList` (`src/api/pokeApi.js`).
+
+Відповіді на уточнювальні питання:
+- **Зображення:** піксельний спрайт `sprites.front_default` (96×96), збільшений з `image-rendering: pixelated`.
+- **Одиниці:** зріст у метрах, вага в кілограмах (дм ÷ 10, гг ÷ 10), наприклад 0.7 m і 6.9 kg.
+- **Часткова помилка:** якщо не вдався список, показується повідомлення про помилку на всю сторінку. Якщо не вдалися деталі окремих покемонів, решта карток показується, а невдала картка має позначку помилки (`Promise.allSettled`).
+- **Вигляд:** характеристики показуються числом і смужкою, типи кольоровими бейджами з контрастом ≥ 4.5:1.
+
+##### Дані зразка (`/pokemon/1/`)
+- `id: 1`, `name: "bulbasaur"`, `height: 7`, `weight: 69`
+- `types[].type.name`: `grass`, `poison`
+- `stats[]`: `{ base_stat, stat: { name } }`, потрібні `hp` 45, `attack` 49, `defense` 49
+- `sprites.front_default`: `https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/1.png`
+
+##### Кроки
+
+###### 1. API: `src/api/pokeApi.js`
+- `fetchPokemonList` залишається без змін.
+- Додаю `fetchPokemonDetails(url, { signal })` з тим самим патерном: `fetch`, перевірка `res.ok`, інакше `throw new Error(...)` зі статусом.
+- Додаю чисту функцію `toPokemonCard(data)`, яка повертає `{ id, name, image, types: string[], heightM, weightKg, stats: { hp, attack, defense } }`. Зріст і вагу ділить на 10, характеристики шукає за `stat.name`.
+
+###### 2. Хук: `src/hooks/usePokemonCatalog.js`
+- Стан: `status` (`loading` | `error` | `success`), `error`, `items`.
+- У `useEffect` з `AbortController` викликає `fetchPokemonList(20)`. Потім робить `Promise.allSettled` по `results.map(r => fetchPokemonDetails(r.url))` і для кожного результату формує `{ name, status: 'ok', data }` або `{ name, status: 'error', message }`.
+- `AbortError` ігнорується (так само, як зараз в `App.jsx`), інші помилки йдуть у `console.error` і стан `error`.
+- `console.log` з іменами з поточного `App.jsx` прибираю: перевірку API він уже виконав, і каталог його замінює.
+
+###### 3. Тема: `src/styles/theme.js`
+- Додаю `typeColors`: 18 типів, кожен із парою `{ bg, text }`. Колір тексту `#0D1117` або `#FFFFFF`, обирається за кращим контрастом; мінімум серед усіх типів 5.58 (poison з білим текстом).
+- Додаю `stats` (кольори смужок hp / attack / defense) і `statMax: 255`.
+- Наявні кольори не змінюю.
+
+###### 4. Компоненти (styled-components, лише значення з теми)
+- `src/components/Loader.jsx`: спінер на `@keyframes` з `role="status"` і текстом «Loading…».
+- `src/components/ErrorMessage.jsx`: блок із `role="alert"` і текстом помилки (`theme.colors.error`).
+- `src/components/PokemonCard.jsx`:
+  - спрайт 96→120px, `image-rendering: pixelated`, `alt` з іменем, `loading="lazy"`
+  - номер `#001` і назва
+  - бейджі типів
+  - зріст і вага
+  - три смужки характеристик (`width: value / statMax`)
+  - варіант для невдалої картки: ім'я і повідомлення «Failed to load details».
+- `src/App.jsx`: заголовок «Pokémon catalog», далі `Loader`, `ErrorMessage` або сітка `CardGrid` (`repeat(auto-fill, minmax(220px, 1fr))`) з 20 `PokemonCard`. Старі `List` / `Item` видаляю.
+
+###### 5. NOTES.md
+Перед написанням коду додаю в кінець розділ `## Feature 1` з підрозділами `### Prompt` (запит дослівно), `### Plan changes` (`None`, якщо план не змінювали) і `### Plan` (цей план, заголовки на три рівні нижче, глибші за `######` жирним). Нічого не видаляю.
+
+###### 6. Коміт не роблю.
+
+##### Перевірка
+1. `npm run lint` і `npm run build` без помилок.
+2. Dev-сервер (`npm run dev`, вже запущений на http://localhost:5173/claudeCode-hw-01/) у Claude in Chrome:
+   - **Картки:** через `get_page_text` / `find` перевіряю 20 карток з іменем, типами, зростом, вагою, hp / attack / defense; через JS (`document.querySelectorAll('img')`) перевіряю, що 20 зображень мають `naturalWidth > 0`; роблю скриншот.
+   - **Консоль:** `read_console_messages` з `onlyErrors: true`; якщо помилки є, наводжу їх дослівно.
+   - **Індикатор завантаження:** роблю скриншот одразу після навігації. Якщо завантаження занадто швидке, тимчасово додаю затримку (`await new Promise(r => setTimeout(r, 3000))`) у хук, перевіряю «Loading…», потім прибираю затримку.
+   - **Помилка:** тимчасово міняю `BASE_URL` на неправильний (`https://pokeapi.co/api/v2-wrong`), перевіряю повідомлення про помилку на сторінці, потім повертаю правильну адресу й перевіряю, що каталог знову працює і в `git diff` не лишилося тимчасових змін.
+3. У звіті окремо: що перевірив, що побачив, чого не перевірив (наприклад, часткову помилку окремої картки, якщо її не відтворював).

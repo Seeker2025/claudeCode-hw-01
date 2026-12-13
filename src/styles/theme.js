@@ -20,4 +20,37 @@ export const theme = {
   },
   radius: '10px',
   shadow: '0 1px 3px rgba(0, 0, 0, 0.4)',
+
+  // Pokémon type badges. Text color is whichever of #0D1117 / #FFFFFF
+  // contrasts better with the badge; the lowest pair is 5.58 (poison).
+  typeColors: {
+    normal: { bg: '#A8A77A', text: '#0D1117' },
+    fire: { bg: '#EE8130', text: '#0D1117' },
+    water: { bg: '#6390F0', text: '#0D1117' },
+    electric: { bg: '#F7D02C', text: '#0D1117' },
+    grass: { bg: '#7AC74C', text: '#0D1117' },
+    ice: { bg: '#96D9D6', text: '#0D1117' },
+    fighting: { bg: '#C22E28', text: '#FFFFFF' },
+    poison: { bg: '#A33EA1', text: '#FFFFFF' },
+    ground: { bg: '#E2BF65', text: '#0D1117' },
+    flying: { bg: '#A98FF3', text: '#0D1117' },
+    psychic: { bg: '#F95587', text: '#0D1117' },
+    bug: { bg: '#A6B91A', text: '#0D1117' },
+    rock: { bg: '#B6A136', text: '#0D1117' },
+    ghost: { bg: '#735797', text: '#FFFFFF' },
+    dragon: { bg: '#6F35FC', text: '#FFFFFF' },
+    dark: { bg: '#705746', text: '#FFFFFF' },
+    steel: { bg: '#B7B7CE', text: '#0D1117' },
+    fairy: { bg: '#D685AD', text: '#0D1117' },
+    unknown: { bg: '#30363D', text: '#E6EDF3' },
+  },
+
+  // Stat bars: fill colors and the track behind them.
+  stats: {
+    hp: '#3FB950',
+    attack: '#FF7B72',
+    defense: '#58A6FF',
+    track: '#30363D',
+  },
+  statMax: 255,
 }
