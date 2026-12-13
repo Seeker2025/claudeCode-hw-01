@@ -3,6 +3,7 @@ import styled from 'styled-components'
 import ErrorMessage from './components/ErrorMessage.jsx'
 import Loader from './components/Loader.jsx'
 import PokemonCard, { PokemonCardError } from './components/PokemonCard.jsx'
+import PokemonDetailsModal from './components/PokemonDetailsModal.jsx'
 import SearchBar from './components/SearchBar.jsx'
 import ThemeToggle from './components/ThemeToggle.jsx'
 import { usePokemonCatalog } from './hooks/usePokemonCatalog.js'
@@ -10,6 +11,11 @@ import { usePokemonCatalog } from './hooks/usePokemonCatalog.js'
 function App({ mode, onToggleTheme }) {
   const { status, error, items } = usePokemonCatalog(20)
   const [query, setQuery] = useState('')
+  const [selected, setSelected] = useState(null)
+
+  function openDetails(item) {
+    setSelected({ name: item.name, url: item.url })
+  }
 
   const normalized = query.trim().toLowerCase()
   const visibleItems = useMemo(
@@ -46,12 +52,17 @@ function App({ mode, onToggleTheme }) {
             <CardGrid>
               {visibleItems.map((item) =>
                 item.status === 'ok' ? (
-                  <PokemonCard key={item.name} pokemon={item.data} />
+                  <PokemonCard
+                    key={item.name}
+                    pokemon={item.data}
+                    onOpen={() => openDetails(item)}
+                  />
                 ) : (
                   <PokemonCardError
                     key={item.name}
                     name={item.name}
                     message={item.message}
+                    onOpen={() => openDetails(item)}
                   />
                 ),
               )}
@@ -59,6 +70,10 @@ function App({ mode, onToggleTheme }) {
           )}
         </>
       )}
+      <PokemonDetailsModal
+        pokemon={selected}
+        onClose={() => setSelected(null)}
+      />
     </Wrapper>
   )
 }

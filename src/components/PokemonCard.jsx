@@ -6,14 +6,18 @@ const STAT_LABELS = [
   ['defense', 'Defense'],
 ]
 
-function PokemonCard({ pokemon }) {
+function PokemonCard({ pokemon, onOpen }) {
   const { id, name, image, types, heightM, weightKg, stats } = pokemon
 
   return (
     <Card>
       <Sprite src={image} alt={name} width="96" height="96" loading="lazy" />
       <Number>#{String(id).padStart(3, '0')}</Number>
-      <Name>{name}</Name>
+      <Name>
+        <OpenButton type="button" aria-haspopup="dialog" onClick={onOpen}>
+          {name}
+        </OpenButton>
+      </Name>
 
       <Types>
         {types.map((type) => (
@@ -34,34 +38,46 @@ function PokemonCard({ pokemon }) {
         </div>
       </Measures>
 
-      <Stats>
-        {STAT_LABELS.map(([key, label]) => (
-          <StatRow key={key}>
-            <StatLabel>{label}</StatLabel>
-            <StatValue>{stats[key]}</StatValue>
-            <StatTrack>
-              <StatFill $stat={key} $value={stats[key]} />
-            </StatTrack>
-          </StatRow>
-        ))}
-      </Stats>
+      <StatList stats={stats} />
     </Card>
   )
 }
 
-export function PokemonCardError({ name, message }) {
+export function PokemonCardError({ name, message, onOpen }) {
   return (
     <Card $error>
-      <Name>{name}</Name>
+      <Name>
+        <OpenButton type="button" aria-haspopup="dialog" onClick={onOpen}>
+          {name}
+        </OpenButton>
+      </Name>
       <ErrorText>Failed to load details</ErrorText>
       {message && <Muted>{message}</Muted>}
     </Card>
   )
 }
 
+// HP / Attack / Defense as a number and a bar. Shared with the details dialog.
+export function StatList({ stats }) {
+  return (
+    <Stats>
+      {STAT_LABELS.map(([key, label]) => (
+        <StatRow key={key}>
+          <StatLabel>{label}</StatLabel>
+          <StatValue>{stats[key]}</StatValue>
+          <StatTrack>
+            <StatFill $stat={key} $value={stats[key]} />
+          </StatTrack>
+        </StatRow>
+      ))}
+    </Stats>
+  )
+}
+
 export default PokemonCard
 
 const Card = styled.article`
+  position: relative;
   display: flex;
   flex-direction: column;
   align-items: center;
@@ -72,6 +88,40 @@ const Card = styled.article`
   background: ${({ theme }) => theme.colors.surface};
   color: ${({ theme }) => theme.colors.text};
   box-shadow: ${({ theme }) => theme.shadow};
+  cursor: pointer;
+
+  &:hover {
+    border-color: ${({ theme, $error }) =>
+      $error ? theme.colors.error : theme.colors.accent};
+  }
+
+  &:has(:focus-visible) {
+    outline: 2px solid ${({ theme }) => theme.colors.accent};
+    outline-offset: 2px;
+  }
+`
+
+// The card's name is its button; ::after stretches the click area over the
+// whole card, so there are no block elements inside the <button>.
+const OpenButton = styled.button`
+  padding: 0;
+  border: 0;
+  background: none;
+  color: inherit;
+  font: inherit;
+  text-transform: inherit;
+  cursor: pointer;
+
+  &::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    border-radius: ${({ theme }) => theme.radius};
+  }
+
+  &:focus-visible {
+    outline: none;
+  }
 `
 
 const Sprite = styled.img`
@@ -97,7 +147,7 @@ const Types = styled.div`
   margin-bottom: 12px;
 `
 
-const TypeBadge = styled.span`
+export const TypeBadge = styled.span`
   padding: 3px 10px;
   border-radius: 999px;
   font-size: 12px;
