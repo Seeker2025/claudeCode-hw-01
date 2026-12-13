@@ -5,6 +5,27 @@
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>PokeAPI check</title>
+    <script>
+      // Runs before the bundle: set color-scheme (a keyword, not a color) so
+      // the browser paints the canvas light or dark from the first frame.
+      // Same key/values/fallback as src/styles/themeStorage.js.
+      (function () {
+        var mode = null
+        try {
+          mode = localStorage.getItem('theme')
+        } catch (e) {}
+        if (mode !== 'light' && mode !== 'dark') {
+          try {
+            mode = matchMedia('(prefers-color-scheme: light)').matches
+              ? 'light'
+              : 'dark'
+          } catch (e) {
+            mode = 'dark'
+          }
+        }
+        document.documentElement.style.colorScheme = mode
+      })()
+    </script>
   </head>
   <body>
     <div id="root"></div>
