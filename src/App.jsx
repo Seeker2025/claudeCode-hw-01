@@ -1,11 +1,23 @@
+import { useMemo, useState } from 'react'
 import styled from 'styled-components'
 import ErrorMessage from './components/ErrorMessage.jsx'
 import Loader from './components/Loader.jsx'
 import PokemonCard, { PokemonCardError } from './components/PokemonCard.jsx'
+import SearchBar from './components/SearchBar.jsx'
 import { usePokemonCatalog } from './hooks/usePokemonCatalog.js'
 
 function App() {
   const { status, error, items } = usePokemonCatalog(20)
+  const [query, setQuery] = useState('')
+
+  const normalized = query.trim().toLowerCase()
+  const visibleItems = useMemo(
+    () =>
+      normalized
+        ? items.filter((item) => item.name.toLowerCase().includes(normalized))
+        : items,
+    [items, normalized],
+  )
 
   return (
     <Wrapper>
@@ -15,19 +27,33 @@ function App() {
         <ErrorMessage title="Could not load Pokémon" message={error} />
       )}
       {status === 'success' && (
-        <CardGrid>
-          {items.map((item) =>
-            item.status === 'ok' ? (
-              <PokemonCard key={item.name} pokemon={item.data} />
-            ) : (
-              <PokemonCardError
-                key={item.name}
-                name={item.name}
-                message={item.message}
-              />
-            ),
+        <>
+          <SearchBar
+            value={query}
+            onChange={setQuery}
+            total={items.length}
+            shown={visibleItems.length}
+          />
+          {visibleItems.length === 0 ? (
+            <NoResults role="status">
+              No Pokémon found for "{query.trim()}"
+            </NoResults>
+          ) : (
+            <CardGrid>
+              {visibleItems.map((item) =>
+                item.status === 'ok' ? (
+                  <PokemonCard key={item.name} pokemon={item.data} />
+                ) : (
+                  <PokemonCardError
+                    key={item.name}
+                    name={item.name}
+                    message={item.message}
+                  />
+                ),
+              )}
+            </CardGrid>
           )}
-        </CardGrid>
+        </>
       )}
     </Wrapper>
   )
@@ -51,4 +77,14 @@ const CardGrid = styled.div`
   display: grid;
   grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
   gap: 16px;
+`
+
+const NoResults = styled.p`
+  margin: 0;
+  padding: 24px 20px;
+  border: 1px dashed ${({ theme }) => theme.colors.border};
+  border-radius: ${({ theme }) => theme.radius};
+  background: ${({ theme }) => theme.colors.surface};
+  color: ${({ theme }) => theme.colors.textMuted};
+  text-align: center;
 `
