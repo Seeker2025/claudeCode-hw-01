@@ -36,3 +36,19 @@ export function toPokemonCard(data) {
     },
   }
 }
+
+// Large image for the details dialog: official artwork first, then the
+// HOME render, then the small pixel sprite (shown scaled up), else null.
+export function pickArtwork(sprites) {
+  const official = sprites?.other?.['official-artwork']?.front_default
+  if (official) return { src: official, pixelated: false }
+  const home = sprites?.other?.home?.front_default
+  if (home) return { src: home, pixelated: false }
+  const sprite = sprites?.front_default
+  if (sprite) return { src: sprite, pixelated: true }
+  return null
+}
+
+export function toPokemonDetails(data) {
+  return { ...toPokemonCard(data), artwork: pickArtwork(data.sprites) }
+}

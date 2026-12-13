@@ -10,6 +10,10 @@
 //   onAccent / accent             7.49                 5.19
 //   error / bg                    7.51                 5.24
 //   error / surface               6.86                 4.93
+//
+// The details dialog sits on `surface`, so its text reuses the pairs above;
+// its close-button ring and focus outline use accent / surface (>= 3:1 for
+// non-text UI). `backdrop` only dims the page behind the dialog.
 
 const base = {
   radius: '10px',
@@ -52,6 +56,7 @@ export const darkTheme = {
     onAccent: '#0D1117',
     border: '#30363D',
     error: '#FF7B72',
+    backdrop: 'rgba(1, 4, 9, 0.8)',
   },
   shadow: '0 1px 3px rgba(0, 0, 0, 0.4)',
   typeColors: {
@@ -79,6 +84,7 @@ export const lightTheme = {
     onAccent: '#FFFFFF',
     border: '#D1D9E0',
     error: '#D1242F',
+    backdrop: 'rgba(31, 35, 40, 0.5)',
   },
   shadow: '0 1px 3px rgba(31, 35, 40, 0.12)',
   typeColors: {
