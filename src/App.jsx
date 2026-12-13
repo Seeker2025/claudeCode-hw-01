@@ -4,9 +4,10 @@ import ErrorMessage from './components/ErrorMessage.jsx'
 import Loader from './components/Loader.jsx'
 import PokemonCard, { PokemonCardError } from './components/PokemonCard.jsx'
 import SearchBar from './components/SearchBar.jsx'
+import ThemeToggle from './components/ThemeToggle.jsx'
 import { usePokemonCatalog } from './hooks/usePokemonCatalog.js'
 
-function App() {
+function App({ mode, onToggleTheme }) {
   const { status, error, items } = usePokemonCatalog(20)
   const [query, setQuery] = useState('')
 
@@ -21,7 +22,10 @@ function App() {
 
   return (
     <Wrapper>
-      <Title>Pokémon catalog</Title>
+      <Header>
+        <Title>Pokémon catalog</Title>
+        <ThemeToggle mode={mode} onToggle={onToggleTheme} />
+      </Header>
       {status === 'loading' && <Loader label="Loading Pokémon…" />}
       {status === 'error' && (
         <ErrorMessage title="Could not load Pokémon" message={error} />
@@ -67,8 +71,17 @@ const Wrapper = styled.main`
   padding: 40px 20px;
 `
 
+const Header = styled.header`
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 24px;
+`
+
 const Title = styled.h1`
-  margin: 0 0 24px;
+  margin: 0;
   font-size: 32px;
   color: ${({ theme }) => theme.colors.text};
 `

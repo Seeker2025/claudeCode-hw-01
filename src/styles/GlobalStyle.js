@@ -6,7 +6,7 @@ export const GlobalStyle = createGlobalStyle`
   }
 
   :root {
-    color-scheme: dark;
+    color-scheme: ${({ theme }) => theme.mode};
   }
 
   body {
