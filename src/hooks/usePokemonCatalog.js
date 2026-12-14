@@ -25,10 +25,15 @@ export function usePokemonCatalog(limit = 20) {
         const cards = settled.map((result, i) => {
           const { name, url } = list[i]
           if (result.status === 'fulfilled') {
-            return { name, url, status: 'ok', data: toPokemonCard(result.value) }
+            try {
+              return { name, url, status: 'ok', data: toPokemonCard(result.value) }
+            } catch (err) {
+              console.error(`Unexpected details shape for ${name}:`, err)
+              return { name, url, status: 'error', message: err.message }
+            }
           }
           console.error(`Failed to load details for ${name}:`, result.reason)
-          return { name, url, status: 'error', message: result.reason.message }
+          return { name, url, status: 'error', message: result.reason?.message }
         })
 
         setItems(cards)
