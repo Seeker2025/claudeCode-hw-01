@@ -9,6 +9,9 @@
       // Runs before the bundle: set color-scheme (a keyword, not a color) so
       // the browser paints the canvas light or dark from the first frame.
       // Same key/values/fallback as src/styles/themeStorage.js.
+      // A <meta> is only a hint: once GlobalStyle's `:root { color-scheme }`
+      // rule exists it wins, so the theme toggle controls it afterwards.
+      // (An inline style here would outrank that rule and freeze the scheme.)
       (function () {
         var mode = null
         try {
@@ -23,7 +26,10 @@
             mode = 'dark'
           }
         }
-        document.documentElement.style.colorScheme = mode
+        var meta = document.createElement('meta')
+        meta.name = 'color-scheme'
+        meta.content = mode
+        document.head.appendChild(meta)
       })()
     </script>
   </head>
