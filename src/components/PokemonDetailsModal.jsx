@@ -1,15 +1,27 @@
-import { useId } from 'react'
+import { useId, useState } from 'react'
 import styled from 'styled-components'
+import { formatMeasure } from '../api/pokeApi.js'
 import { usePokemonDetails } from '../hooks/usePokemonDetails.js'
 import ErrorMessage from './ErrorMessage.jsx'
 import Loader from './Loader.jsx'
 import Modal from './Modal.jsx'
 import { StatList, TypeBadge } from './PokemonCard.jsx'
 
-// Metres / kilograms with at most one decimal; never NaN or empty.
-function formatMeasure(value, unit) {
-  if (!Number.isFinite(value)) return 'Unknown'
-  return `${value.toLocaleString('en', { maximumFractionDigits: 1 })} ${unit}`
+// The large image, or a placeholder if there is none or its file fails to load.
+function ArtworkImage({ artwork, name }) {
+  const [failed, setFailed] = useState(false)
+
+  if (!artwork || failed) return <NoImage>No image available</NoImage>
+  return (
+    <Artwork
+      src={artwork.src}
+      alt={name}
+      width="240"
+      height="240"
+      $pixelated={artwork.pixelated}
+      onError={() => setFailed(true)}
+    />
+  )
 }
 
 function PokemonDetailsModal({ pokemon, onClose }) {
@@ -21,17 +33,11 @@ function PokemonDetailsModal({ pokemon, onClose }) {
     <Modal open={pokemon !== null} onClose={onClose} labelledBy={titleId}>
       {status === 'success' && data ? (
         <Details>
-          {data.artwork ? (
-            <Artwork
-              src={data.artwork.src}
-              alt={name}
-              width="240"
-              height="240"
-              $pixelated={data.artwork.pixelated}
-            />
-          ) : (
-            <NoImage>No image available</NoImage>
-          )}
+          <ArtworkImage
+            key={data.artwork?.src}
+            artwork={data.artwork}
+            name={name}
+          />
           {Number.isFinite(data.id) && (
             <DexNumber>#{String(data.id).padStart(3, '0')}</DexNumber>
           )}

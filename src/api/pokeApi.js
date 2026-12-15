@@ -17,6 +17,18 @@ export async function fetchPokemonDetails(url, { signal } = {}) {
   return res.json()
 }
 
+// Decimetres -> metres, hectograms -> kilograms. A missing value stays null:
+// null / 10 would be 0, which looks like real data.
+function tenth(value) {
+  return Number.isFinite(value) ? value / 10 : null
+}
+
+// Metres / kilograms with at most one decimal; "Unknown" if missing.
+export function formatMeasure(value, unit) {
+  if (!Number.isFinite(value)) return 'Unknown'
+  return `${value.toLocaleString('en', { maximumFractionDigits: 1 })} ${unit}`
+}
+
 // PokeAPI returns height in decimetres and weight in hectograms.
 export function toPokemonCard(data) {
   const statValue = (name) =>
@@ -27,8 +39,8 @@ export function toPokemonCard(data) {
     name: data.name,
     image: data.sprites.front_default,
     types: data.types.map((t) => t.type.name),
-    heightM: data.height / 10,
-    weightKg: data.weight / 10,
+    heightM: tenth(data.height),
+    weightKg: tenth(data.weight),
     stats: {
       hp: statValue('hp'),
       attack: statValue('attack'),
