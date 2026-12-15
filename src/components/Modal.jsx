@@ -1,12 +1,22 @@
 import { useEffect, useRef } from 'react'
 import styled, { keyframes } from 'styled-components'
 
+// True if the event hit the ::backdrop: its target is the <dialog>, but the
+// point lies outside the dialog's border box.
+function isOutsideBox(event) {
+  const dialog = event.currentTarget
+  if (event.target !== dialog) return false
+  const { left, right, top, bottom } = dialog.getBoundingClientRect()
+  const { clientX: x, clientY: y } = event
+  return x < left || x >= right || y < top || y >= bottom
+}
+
 // Generic modal on top of the native <dialog>. showModal() gives a focus
 // trap, an inert page behind it and the ::backdrop; this component adds
 // close on Esc / backdrop click, scroll lock and focus return.
 function Modal({ open, onClose, labelledBy, children }) {
   const dialogRef = useRef(null)
-  const pressedOnBackdrop = useRef(false)
+  const pressedOutside = useRef(false)
 
   useEffect(() => {
     const dialog = dialogRef.current
@@ -40,17 +50,17 @@ function Modal({ open, onClose, labelledBy, children }) {
     if (open) onClose()
   }
 
-  // The dialog box has no padding: everything visible sits in <Panel>, so a
-  // click whose target is the <dialog> itself landed on the backdrop.
+  // Close only if the press and the release were both outside the box. The
+  // target alone can't tell: the <dialog> is also the target for its border
+  // and scrollbar, and for a press on the backdrop released inside the box.
   function handlePointerDown(event) {
-    pressedOnBackdrop.current = event.target === event.currentTarget
+    pressedOutside.current = isOutsideBox(event)
   }
 
   function handleClick(event) {
-    if (pressedOnBackdrop.current && event.target === event.currentTarget) {
-      onClose()
-    }
-    pressedOnBackdrop.current = false
+    // A click carries the coordinates of the release.
+    if (pressedOutside.current && isOutsideBox(event)) onClose()
+    pressedOutside.current = false
   }
 
   return (

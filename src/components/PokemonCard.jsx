@@ -1,4 +1,5 @@
 import styled from 'styled-components'
+import { formatMeasure } from '../api/pokeApi.js'
 
 const STAT_LABELS = [
   ['hp', 'HP'],
@@ -30,11 +31,11 @@ function PokemonCard({ pokemon, onOpen }) {
       <Measures>
         <div>
           <dt>Height</dt>
-          <dd>{heightM} m</dd>
+          <dd>{formatMeasure(heightM, 'm')}</dd>
         </div>
         <div>
           <dt>Weight</dt>
-          <dd>{weightKg} kg</dd>
+          <dd>{formatMeasure(weightKg, 'kg')}</dd>
         </div>
       </Measures>
 
