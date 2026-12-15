@@ -22,11 +22,8 @@ concurrency:
   cancel-in-progress: true
 
 jobs:
-  # Single deploy job since we're just deploying
-  deploy:
-    environment:
-      name: github-pages
-      url: ${{ steps.deployment.outputs.page_url }}
+  # Build job: собирает проект и загружает артефакт
+  build:
     runs-on: ubuntu-latest
     steps:
       - name: Checkout
@@ -47,10 +44,15 @@ jobs:
         with:
           # Upload dist folder
           path: './dist'
-          # Unique name per attempt so Re-run doesn't create duplicates
-          name: github-pages-${{ github.run_attempt }}
+
+  # Deploy job: запускается только после успешного build
+  deploy:
+    needs: build
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    runs-on: ubuntu-latest
+    steps:
       - name: Deploy to GitHub Pages
         id: deployment
         uses: actions/deploy-pages@v5
-        with:
-          artifact_name: github-pages-${{ github.run_attempt }}
